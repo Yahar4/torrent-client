@@ -1,5 +1,10 @@
 package torrent
 
+import (
+	"net/url"
+	"strconv"
+)
+
 type TorrentFile struct {
 	Announce    string
 	Name        string
@@ -9,24 +14,22 @@ type TorrentFile struct {
 	PieceHashes [][20]byte
 }
 
-// computes hash and builds piece hashes and converts bencode to a usable struct
-func (bto bencodeTorrent) ToTorrentFile() (TorrentFile, error) {
-	infoHash, err := bto.Info.hash()
+func (t *TorrentFile) BuildTrackerURL(peerID [20]byte, port uint16) (string, error) {
+	baseURL, err := url.Parse(t.Announce)
 	if err != nil {
-		return TorrentFile{}, err
+		return "", nil
 	}
 
-	pieceHashes, err := bto.Info.pieceHashes()
-	if err != nil {
-		return TorrentFile{}, err
+	params := url.Values{
+		"info_hash":  []string{string(t.InfoHash[:])},
+		"peer_id":    []string{string(peerID[:])},
+		"port":       []string{strconv.Itoa(int(port))},
+		"uploaded":   []string{"0"},
+		"downloaded": []string{"1"},
+		"compact":    []string{"1"},
+		"left":       []string{strconv.Itoa(t.Length)},
 	}
 
-	return TorrentFile{
-		Announce:    bto.Announce,
-		Name:        bto.Info.Name,
-		Length:      bto.Info.Length,
-		PieceLength: bto.Info.PieceLength,
-		InfoHash:    infoHash,
-		PieceHashes: pieceHashes,
-	}, nil
+	baseURL.RawQuery = params.Encode()
+	return baseURL.String(), nil
 }
