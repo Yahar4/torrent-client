@@ -18,7 +18,7 @@ type TorrentFile struct {
 func (t *TorrentFile) BuildTrackerURL(peerID [20]byte, port uint16) (string, error) {
 	baseURL, err := url.Parse(t.Announce)
 	if err != nil {
-		return "", nil
+		return "", err
 	}
 
 	escapeBinary := func(b []byte) string {

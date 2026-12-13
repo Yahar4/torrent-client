@@ -9,6 +9,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/Yahar4/internal/peers"
 	"github.com/Yahar4/internal/torrent"
 	"github.com/Yahar4/pkg/utils/id_gen"
 )
@@ -16,7 +17,7 @@ import (
 const localPort = 6881
 
 func main() {
-	file, err := os.Open("./ubuntu-24.04.3-desktop-amd64.iso.torrent")
+	file, err := os.Open("./ubuntu-26.04-desktop-arm64.iso.torrent")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -78,5 +79,13 @@ func main() {
 	if err != nil {
 		log.Fatalf("read body: %v", err)
 	}
-	fmt.Printf("body (%d bytes): %q\n", len(body), body) // %q shows control chars
+
+	list, err := peers.ParsePeers(body)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, p := range list {
+		fmt.Printf("peer %s:%d\n", p.IP, p.Port)
+	}
 }
